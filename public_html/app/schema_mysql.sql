@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS rooms (
   admin_pass_hash VARCHAR(255) NOT NULL,
   admin_auth_ver INT UNSIGNED NOT NULL DEFAULT 1,
   owner_user_id INT UNSIGNED NULL,
+  budget_min INT UNSIGNED NULL,
+  budget_max INT UNSIGNED NULL,
   status ENUM('open','drawn') NOT NULL DEFAULT 'open',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   drawn_at DATETIME NULL,

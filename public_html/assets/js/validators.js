@@ -127,6 +127,50 @@ export function validateRequired(value, message) {
     return String(value || '').trim() === '' ? message : '';
 }
 
+export function validateBudgetValue(value, label) {
+    const raw = String(value ?? '').trim();
+    if (raw === '') {
+        return '';
+    }
+    if (!/^\d{1,7}$/.test(raw)) {
+        return label + ': целое число рублей';
+    }
+    const number = Number(raw);
+    if (number < 1 || number > 1000000) {
+        return label + ': от 1 до 1 000 000 ₽';
+    }
+    return '';
+}
+
+/**
+ * Бюджет задаётся либо обеими границами, либо ни одной. Возвращает ошибки
+ * по полям `budget_min` / `budget_max` в том же формате, что и сервер.
+ */
+export function validateBudgetRange(minValue, maxValue) {
+    const errors = {};
+    const minMessage = validateBudgetValue(minValue, 'Бюджет «от»');
+    if (minMessage) {
+        errors.budget_min = minMessage;
+    }
+    const maxMessage = validateBudgetValue(maxValue, 'Бюджет «до»');
+    if (maxMessage) {
+        errors.budget_max = maxMessage;
+    }
+    if (Object.keys(errors).length > 0) {
+        return errors;
+    }
+    const minEmpty = String(minValue ?? '').trim() === '';
+    const maxEmpty = String(maxValue ?? '').trim() === '';
+    if (minEmpty !== maxEmpty) {
+        errors[minEmpty ? 'budget_min' : 'budget_max'] = 'Заполните обе границы бюджета';
+        return errors;
+    }
+    if (!minEmpty && Number(minValue) > Number(maxValue)) {
+        errors.budget_max = 'Бюджет «до» должен быть не меньше бюджета «от»';
+    }
+    return errors;
+}
+
 export function validateProfile(values, role, options = {}) {
     const errors = {};
     const withPassword = options.withPassword !== false;

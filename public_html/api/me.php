@@ -11,7 +11,7 @@ if ((int)$user['must_change_pass'] === 1) {
 }
 
 $db = db();
-$stmt = $db->prepare('SELECT code, type, status FROM rooms WHERE id = :id');
+$stmt = $db->prepare('SELECT code, type, status, budget_min, budget_max FROM rooms WHERE id = :id');
 $stmt->execute([':id' => (int)$user['room_id']]);
 $room = $stmt->fetch();
 $roomId = (int)$user['room_id'];
@@ -31,6 +31,7 @@ ok([
         'code' => (string)$room['code'],
         'type' => (string)$room['type'],
         'status' => (string)$room['status'],
+        'budget' => room_budget_payload($room),
         'participants_count' => room_participants_count($db, $roomId),
     ],
     'recipient' => $recipient,

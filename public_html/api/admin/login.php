@@ -18,7 +18,7 @@ rl_check('admin_fail', $ident, 5, 900);
 $code = v_try_code($rawCode);
 $room = false;
 if ($code !== null) {
-    $stmt = db()->prepare('SELECT id, code, type, status, admin_pass_hash, admin_auth_ver FROM rooms WHERE code = :code');
+    $stmt = db()->prepare('SELECT id, code, type, status, admin_pass_hash, admin_auth_ver, budget_min, budget_max FROM rooms WHERE code = :code');
     $stmt->execute([':code' => $code]);
     $room = $stmt->fetch();
 }
