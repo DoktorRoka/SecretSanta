@@ -473,6 +473,52 @@ export function telegramUrl(contact) {
     return null;
 }
 
+const RUBLES = new Intl.NumberFormat('ru-RU');
+
+/** Диапазон бюджета в виде «от 500 до 1 000 ₽» (или одного числа). */
+export function budgetText(budget) {
+    if (!budget || !Number.isFinite(budget.min) || !Number.isFinite(budget.max)) {
+        return '';
+    }
+    if (budget.min === budget.max) {
+        return RUBLES.format(budget.min) + ' ₽';
+    }
+    return 'от ' + RUBLES.format(budget.min) + ' до ' + RUBLES.format(budget.max) + ' ₽';
+}
+
+function budgetKey(budget) {
+    return budget && Number.isFinite(budget.min) && Number.isFinite(budget.max)
+        ? String(budget.min) + '-' + String(budget.max)
+        : '';
+}
+
+/**
+ * Строка «Бюджет подарка: …». Без бюджета узел скрыт — так его можно
+ * обновлять на месте, не перерисовывая форму (см. updateBudgetLine).
+ */
+export function budgetLine(budget) {
+    const text = budgetText(budget);
+    const node = el('p', { class: 'budget-line', 'data-budget': budgetKey(budget) }, [
+        icon('gift'),
+        el('span', { class: 'budget-text', text: text ? 'Бюджет подарка: ' + text : '' }),
+    ]);
+    node.classList.toggle('hidden', !text);
+    return node;
+}
+
+export function updateBudgetLine(node, budget) {
+    if (!node) {
+        return;
+    }
+    const text = budgetText(budget);
+    node.dataset.budget = budgetKey(budget);
+    node.classList.toggle('hidden', !text);
+    const label = node.querySelector('.budget-text');
+    if (label) {
+        label.textContent = text ? 'Бюджет подарка: ' + text : '';
+    }
+}
+
 export function formatDate(value) {
     if (!value) {
         return '';

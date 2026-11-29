@@ -78,6 +78,40 @@ function v_role(array $data): string
     return $role;
 }
 
+/**
+ * Бюджет подарка задаётся парой границ (целые рубли 1..1 000 000) либо не
+ * задаётся вовсе. Так диапазон нельзя случайно сделать односторонним.
+ *
+ * @return array{min: ?int, max: ?int}
+ */
+function v_budget(array $data): array
+{
+    $min = v_budget_value($data, 'budget_min', 'нижнюю');
+    $max = v_budget_value($data, 'budget_max', 'верхнюю');
+    if (($min === null) !== ($max === null)) {
+        v_fail($min === null ? 'budget_min' : 'budget_max', 'Укажите обе границы бюджета');
+    }
+    if ($min !== null && $max !== null && $min > $max) {
+        v_fail('budget_max', 'Бюджет «до» должен быть не меньше бюджета «от»');
+    }
+    return ['min' => $min, 'max' => $max];
+}
+
+function v_budget_value(array $data, string $key, string $side): ?int
+{
+    if (!array_key_exists($key, $data) || $data[$key] === null || $data[$key] === '') {
+        return null;
+    }
+    $value = $data[$key];
+    if (!is_int($value)) {
+        v_fail($key, 'Бюджет: ' . $side . ' границу укажите целым числом рублей');
+    }
+    if ($value < 1 || $value > 1000000) {
+        v_fail($key, 'Бюджет: от 1 до 1 000 000 ₽');
+    }
+    return $value;
+}
+
 function v_full_name(string $raw): string
 {
     $value = v_clean_line($raw);

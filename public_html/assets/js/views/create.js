@@ -1,5 +1,6 @@
 import { api, state } from '../api.js';
 import {
+    budgetLine,
     checkboxField,
     clearFieldErrors,
     copyText,
@@ -18,6 +19,7 @@ import {
 import { buildProfileSection, markProfileErrors, readProfile } from './profile.js';
 import {
     validateAlternative,
+    validateBudgetRange,
     validateCode,
     validateContact,
     validateFullName,
@@ -33,7 +35,7 @@ import { helpButton } from '../help.js';
 const STEPS = ['Комната', 'Анкета', 'Подарок'];
 
 const STEP_FIELDS = {
-    0: ['code', 'admin_password', 'admin_confirm'],
+    0: ['code', 'admin_password', 'admin_confirm', 'budget_min', 'budget_max'],
     1: ['full_name', 'group_or_position', 'contact', 'recovery', 'password'],
     2: ['wish', 'link', 'alternative', 'consent'],
 };
@@ -54,7 +56,7 @@ function rolePrompt(view) {
     );
 }
 
-function createdScreen(view, code) {
+function createdScreen(view, code, budget) {
     view.replaceChildren();
     const codeValue = el('input', {
         class: 'input code-value',
@@ -75,6 +77,7 @@ function createdScreen(view, code) {
             el('span', { class: 'field-caption', text: 'Код комнаты' }),
             codeValue,
             copy,
+            budgetLine(budget),
             el('p', {
                 class: 'warning-text',
                 text: 'Запишите код комнаты и пароль организатора — этим же паролем вы входите в свой кабинет. Если забудете пароль, восстановить доступ поможет кодовое слово, которое вы задали.',
@@ -112,6 +115,28 @@ export default function createView(view) {
         name: 'admin_password_confirm',
         autocomplete: 'new-password',
     });
+    const budgetMin = el('input', {
+        class: 'input',
+        type: 'number',
+        name: 'budget_min',
+        inputmode: 'numeric',
+        min: '1',
+        max: '1000000',
+        step: '1',
+        placeholder: '500',
+        autocomplete: 'off',
+    });
+    const budgetMax = el('input', {
+        class: 'input',
+        type: 'number',
+        name: 'budget_max',
+        inputmode: 'numeric',
+        min: '1',
+        max: '1000000',
+        step: '1',
+        placeholder: '1000',
+        autocomplete: 'off',
+    });
     const profile = buildProfileSection(role, { withPassword: false });
     const consent = checkboxField(
         'Я согласен(на) на обработку персональных данных',
@@ -125,6 +150,8 @@ export default function createView(view) {
         code: codeInput,
         admin_password: adminPassword.input,
         admin_confirm: adminConfirm.input,
+        budget_min: budgetMin,
+        budget_max: budgetMax,
         consent: consent.input,
     };
 
@@ -167,6 +194,7 @@ export default function createView(view) {
         if (adminPassword.input.value !== adminConfirm.input.value) {
             errors.admin_confirm = 'Пароли не совпадают';
         }
+        Object.assign(errors, validateBudgetRange(budgetMin.value, budgetMax.value));
         return errors;
     }
 
@@ -219,7 +247,7 @@ export default function createView(view) {
             return false;
         }
         markProfileErrors(profile.inputs, errors);
-        for (const name of ['code', 'admin_password', 'admin_confirm', 'consent']) {
+        for (const name of ['code', 'admin_password', 'admin_confirm', 'budget_min', 'budget_max', 'consent']) {
             if (errors[name]) {
                 setFieldError(allInputs[name], errors[name]);
             }
@@ -240,6 +268,14 @@ export default function createView(view) {
             }),
             adminPassword.field,
             adminConfirm.field,
+            el('div', { class: 'field-row' }, [
+                field('Бюджет от, ₽', budgetMin),
+                field('Бюджет до, ₽', budgetMax),
+            ]),
+            el('p', {
+                class: 'hint field-hint',
+                text: 'Необязательно. Если указать, диапазон увидят все участники комнаты.',
+            }),
             el('p', { class: 'info-note' }, [
                 'Пароль один на всё: им вы открываете и ',
                 el('strong', { text: 'панель организатора' }),
@@ -339,6 +375,8 @@ export default function createView(view) {
                     role,
                     code: codeInput.value.trim(),
                     admin_password: adminPassword.input.value,
+                    budget_min: budgetMin.value.trim() === '' ? null : Number(budgetMin.value),
+                    budget_max: budgetMax.value.trim() === '' ? null : Number(budgetMax.value),
                     consent: true,
                     website: '',
                     profile: readProfile(profile.inputs),
@@ -346,7 +384,7 @@ export default function createView(view) {
                 state.user = true;
                 state.radmin = true;
                 state.mustChangePass = false;
-                createdScreen(view, data.room.code);
+                createdScreen(view, data.room.code, data.room.budget);
             } catch (error) {
                 if (error.code === 'ROOM_EXISTS') {
                     render(0);

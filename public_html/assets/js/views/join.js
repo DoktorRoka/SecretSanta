@@ -1,5 +1,6 @@
 import { api, state } from '../api.js';
 import {
+    budgetLine,
     checkboxField,
     clearFieldErrors,
     el,
@@ -87,10 +88,12 @@ export default function joinView(view) {
     ];
 
     function roomSummary() {
-        return el('div', { class: 'room-summary' }, [
+        const summary = el('div', { class: 'room-summary' }, [
             el('span', { class: 'muted', text: 'Комната' }),
             el('span', { class: 'code-pill', text: state.pendingJoin ? state.pendingJoin.code : '' }),
         ]);
+        summary.append(budgetLine(state.pendingJoin ? state.pendingJoin.budget : null));
+        return summary;
     }
 
     function render(step) {
@@ -213,7 +216,11 @@ export default function joinView(view) {
                     );
                     return;
                 }
-                state.pendingJoin = { code: codeInput.value.trim().toLowerCase(), type: data.type };
+                state.pendingJoin = {
+                    code: codeInput.value.trim().toLowerCase(),
+                    type: data.type,
+                    budget: data.budget || null,
+                };
                 render(1);
             } catch (error) {
                 if (error.code === 'ROOM_NOT_FOUND') {

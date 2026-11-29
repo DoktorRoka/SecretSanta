@@ -1,5 +1,6 @@
 import { api, state } from '../api.js';
 import {
+    budgetLine,
     clearFieldErrors,
     copyText,
     el,
@@ -15,6 +16,7 @@ import {
     statusBadge,
     telegramUrl,
     toast,
+    updateBudgetLine,
 } from '../ui.js';
 import { validateAlternative, validateLink, validateWish } from '../validators.js';
 import { icon } from '../icons.js';
@@ -75,7 +77,7 @@ function contactRow(contact) {
     ]);
 }
 
-function recipientCard(recipient) {
+function recipientCard(recipient, budget) {
     const card = el('div', { class: 'card gift-card' }, [
         el('h2', { class: 'recipient-name', text: recipient.full_name }),
     ]);
@@ -87,6 +89,7 @@ function recipientCard(recipient) {
             icon('gift'),
             el('span', { text: 'Вы дарите подарок' }),
         ]),
+        budgetLine(budget),
     );
 
     card.append(el('h3', { class: 'subheading', text: 'Контакт' }), contactRow(recipient.contact));
@@ -143,7 +146,7 @@ function renderDrawn(view, data) {
             }),
         ]),
         data.recipient
-            ? recipientCard(data.recipient)
+            ? recipientCard(data.recipient, data.room.budget)
             : el('div', { class: 'card' }, [el('p', { class: 'lead', text: 'Получатель не найден. Обратитесь к организатору.' })]),
         actionsRow(),
     );
@@ -255,6 +258,7 @@ function renderOpen(view, data) {
                 el('span', { class: 'code-pill', text: data.room.code }),
             ]),
             count,
+            budgetLine(data.room.budget),
             el('p', {
                 class: 'hint',
                 text: 'Ожидайте жеребьёвки. Когда организатор её проведёт, здесь появится ваш получатель.',
@@ -293,6 +297,12 @@ function startPolling(view, data) {
                 const node = view.querySelector('[data-count]');
                 if (node) {
                     node.textContent = 'Зарегистрировано участников: ' + String(fresh.room.participants_count);
+                }
+            }
+            if (fresh.room) {
+                const budgetNode = view.querySelector('.budget-line');
+                if (budgetNode) {
+                    updateBudgetLine(budgetNode, fresh.room.budget || null);
                 }
             }
         } catch (error) {

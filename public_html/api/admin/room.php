@@ -26,6 +26,7 @@ ok([
         'code' => (string)$room['code'],
         'type' => (string)$room['type'],
         'status' => (string)$room['status'],
+        'budget' => room_budget_payload($room),
         'participants_count' => room_participants_count($db, $roomId),
         'min_participants' => max(2, (int)cfg('MIN_PARTICIPANTS', 3)),
     ],

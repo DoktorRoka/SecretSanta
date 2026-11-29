@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS rooms (
   admin_pass_hash TEXT NOT NULL,
   admin_auth_ver INTEGER NOT NULL DEFAULT 1,
   owner_user_id INTEGER,
+  budget_min INTEGER,
+  budget_max INTEGER,
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','drawn')),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   drawn_at TEXT

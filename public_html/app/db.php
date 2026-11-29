@@ -84,6 +84,28 @@ function db_ensure_columns(PDO $pdo): void
         // он создаётся вместе с комнатой, поэтому единый пароль снова работает.
         $pdo->exec('UPDATE rooms SET owner_user_id = (SELECT MIN(u.id) FROM users u WHERE u.room_id = rooms.id) WHERE owner_user_id IS NULL');
 
+        // Бюджет подарка: обе границы необязательны, но задаются вместе.
+        $exists = $pdo->query("SHOW COLUMNS FROM rooms LIKE 'budget_min'")->fetchColumn();
+        if ($exists === false) {
+            try {
+                $pdo->exec('ALTER TABLE rooms ADD COLUMN budget_min INT UNSIGNED NULL');
+            } catch (PDOException $e) {
+                if ($pdo->query("SHOW COLUMNS FROM rooms LIKE 'budget_min'")->fetchColumn() === false) {
+                    throw $e;
+                }
+            }
+        }
+        $exists = $pdo->query("SHOW COLUMNS FROM rooms LIKE 'budget_max'")->fetchColumn();
+        if ($exists === false) {
+            try {
+                $pdo->exec('ALTER TABLE rooms ADD COLUMN budget_max INT UNSIGNED NULL');
+            } catch (PDOException $e) {
+                if ($pdo->query("SHOW COLUMNS FROM rooms LIKE 'budget_max'")->fetchColumn() === false) {
+                    throw $e;
+                }
+            }
+        }
+
         $exists = $pdo->query("SHOW COLUMNS FROM users LIKE 'recovery_hash'")->fetchColumn();
         if ($exists === false) {
             try {
@@ -115,6 +137,30 @@ function db_ensure_columns(PDO $pdo): void
          WHERE owner_user_id IS NULL
            AND EXISTS (SELECT 1 FROM users u2 WHERE u2.room_id = rooms.id)'
     );
+
+    // Бюджет подарка: обе границы необязательны, но задаются вместе.
+    $roomColumns = $pdo->query('PRAGMA table_info(rooms)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('budget_min', $roomColumns, true)) {
+        try {
+            $pdo->exec('ALTER TABLE rooms ADD COLUMN budget_min INTEGER');
+        } catch (PDOException $e) {
+            $nowRoom = $pdo->query('PRAGMA table_info(rooms)')->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('budget_min', $nowRoom, true)) {
+                throw $e;
+            }
+        }
+    }
+    $roomColumns = $pdo->query('PRAGMA table_info(rooms)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('budget_max', $roomColumns, true)) {
+        try {
+            $pdo->exec('ALTER TABLE rooms ADD COLUMN budget_max INTEGER');
+        } catch (PDOException $e) {
+            $nowRoom = $pdo->query('PRAGMA table_info(rooms)')->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('budget_max', $nowRoom, true)) {
+                throw $e;
+            }
+        }
+    }
 
     // Кодовое слово самообслуживания: у старых участников его нет (NULL) —
     // восстановление для них недоступно, нужна повторная регистрация.
@@ -192,11 +238,22 @@ function room_participants_count(PDO $db, int $roomId): int
     return (int)$stmt->fetchColumn();
 }
 
+function room_budget_payload(array $room): ?array
+{
+    $min = $room['budget_min'] ?? null;
+    $max = $room['budget_max'] ?? null;
+    if ($min === null || $max === null) {
+        return null;
+    }
+    return ['min' => (int)$min, 'max' => (int)$max];
+}
+
 function room_public_payload(array $room): array
 {
     return [
         'code' => (string)$room['code'],
         'type' => (string)$room['type'],
         'status' => (string)$room['status'],
+        'budget' => room_budget_payload($room),
     ];
 }

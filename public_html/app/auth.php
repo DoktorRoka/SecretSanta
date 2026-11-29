@@ -99,7 +99,7 @@ function current_admin(): ?array
     if (!is_array($session) || !isset($session['room_id'], $session['auth_ver'])) {
         return null;
     }
-    $stmt = db()->prepare('SELECT id, code, type, status, admin_auth_ver FROM rooms WHERE id = :id');
+    $stmt = db()->prepare('SELECT id, code, type, status, admin_auth_ver, budget_min, budget_max FROM rooms WHERE id = :id');
     $stmt->execute([':id' => (int)$session['room_id']]);
     $room = $stmt->fetch();
     if ($room === false || (int)$room['admin_auth_ver'] !== (int)$session['auth_ver']) {

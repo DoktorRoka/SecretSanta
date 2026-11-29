@@ -764,6 +764,21 @@ select {
     margin-bottom: 1rem;
 }
 
+/* Две короткие величины в одну строку: границы бюджета подарка. */
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 0.9rem;
+}
+
+.field-row .field {
+    margin-bottom: 0.7rem;
+}
+
+.field-hint {
+    margin: -0.1rem 0 1rem;
+}
+
 .label {
     font-size: 0.72rem;
     font-weight: 700;
@@ -1194,6 +1209,30 @@ select:focus-visible,
     width: 1.15em;
     height: 1.15em;
     color: var(--wax);
+}
+
+/* Единый диапазон подарка: виден участнику в кабинете, карточке получателя
+ * и на шаге присоединения. */
+.budget-line {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.budget-line .ic {
+    width: 1.15em;
+    height: 1.15em;
+    color: var(--gold);
+}
+
+.room-summary .budget-line {
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
 }
 
 .gift-card {

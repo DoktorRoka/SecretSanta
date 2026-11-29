@@ -6,7 +6,7 @@
  * а экраны сами показывают сетевое сообщение. Оболочка (index.html, CSS,
  * модули, иконки) кладётся в кэш при установке.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'santa-' + VERSION;
 
 const SHELL = [

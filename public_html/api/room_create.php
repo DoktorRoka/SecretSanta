@@ -19,6 +19,7 @@ $code = v_code(v_string($data, 'code', 'code'));
 // Один пароль организатора: он же служит паролем входа в его кабинет.
 $password = v_password(v_string($data, 'admin_password', 'admin_password'), 8, 'admin_password');
 $profile = v_profile(v_object($data, 'profile'), $role, false);
+$budget = v_budget($data);
 v_consent($data);
 
 $db = db();
@@ -33,11 +34,13 @@ try {
 
     // Один и тот же хеш идёт и в панель организатора, и в его кабинет.
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = $db->prepare('INSERT INTO rooms (code, type, admin_pass_hash) VALUES (:code, :type, :hash)');
+    $stmt = $db->prepare('INSERT INTO rooms (code, type, admin_pass_hash, budget_min, budget_max) VALUES (:code, :type, :hash, :budget_min, :budget_max)');
     $stmt->execute([
         ':code' => $code,
         ':type' => $role,
         ':hash' => $hash,
+        ':budget_min' => $budget['min'],
+        ':budget_max' => $budget['max'],
     ]);
     $roomId = (int)$db->lastInsertId();
     $stmt = $db->prepare('INSERT INTO users (room_id, login, contact, full_name, group_or_position, wish, link, alternative, pass_hash, recovery_hash) VALUES (:room, :login, :contact, :full_name, :group_or_position, :wish, :link, :alternative, :hash, :recovery_hash)');
@@ -82,4 +85,4 @@ $me = [
     'alternative' => $profile['alternative'],
 ];
 
-ok(['me' => $me, 'room' => ['code' => $code, 'type' => $role, 'status' => 'open'], 'is_admin' => true]);
+ok(['me' => $me, 'room' => ['code' => $code, 'type' => $role, 'status' => 'open', 'budget' => $budget['min'] === null ? null : $budget], 'is_admin' => true]);

@@ -1,5 +1,6 @@
 import { api, state } from '../api.js';
 import {
+    budgetLine,
     clearFieldErrors,
     el,
     errorBox,
@@ -15,7 +16,7 @@ import {
     toast,
     typedConfirm,
 } from '../ui.js';
-import { validateCode, validateRequired } from '../validators.js';
+import { validateBudgetRange, validateCode, validateRequired } from '../validators.js';
 import { icon } from '../icons.js';
 import { helpButton } from '../help.js';
 
@@ -168,6 +169,101 @@ function userList(view, room, users) {
     return list;
 }
 
+function budgetValue(input) {
+    const raw = input.value.trim();
+    return raw === '' ? null : Number(raw);
+}
+
+function budgetEditor(view, room) {
+    const minInput = el('input', {
+        class: 'input',
+        type: 'number',
+        name: 'budget_min',
+        inputmode: 'numeric',
+        min: '1',
+        max: '1000000',
+        step: '1',
+        placeholder: '500',
+        autocomplete: 'off',
+    });
+    const maxInput = el('input', {
+        class: 'input',
+        type: 'number',
+        name: 'budget_max',
+        inputmode: 'numeric',
+        min: '1',
+        max: '1000000',
+        step: '1',
+        placeholder: '1000',
+        autocomplete: 'off',
+    });
+    if (room.budget) {
+        minInput.value = String(room.budget.min);
+        maxInput.value = String(room.budget.max);
+    }
+
+    const errorNode = formError();
+    const save = el('button', { class: 'btn btn-secondary', type: 'submit', text: 'Сохранить бюджет' });
+    const inputs = { budget_min: minInput, budget_max: maxInput };
+
+    const form = el('form', { class: 'form', novalidate: true }, [
+        el('h2', { class: 'section-title', text: 'Бюджет подарка' }),
+        el('p', {
+            class: 'hint',
+            text: 'Диапазон видят все участники. Оставьте поля пустыми, чтобы не ограничивать сумму.',
+        }),
+        el('div', { class: 'field-row' }, [
+            field('От, ₽', minInput),
+            field('До, ₽', maxInput),
+        ]),
+        errorNode,
+        save,
+    ]);
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        showFormError(errorNode, '');
+        clearFieldErrors(inputs);
+
+        const errors = validateBudgetRange(minInput.value, maxInput.value);
+        const names = Object.keys(errors);
+        if (names.length > 0) {
+            for (const name of names) {
+                setFieldError(inputs[name], errors[name]);
+            }
+            inputs[names[0]].focus();
+            return;
+        }
+
+        setBusy(save, true, 'Сохраняем...');
+        try {
+            await api('POST', '/api/admin/room_update.php', {
+                budget_min: budgetValue(minInput),
+                budget_max: budgetValue(maxInput),
+            });
+            toast('Бюджет сохранён', 'success');
+            await renderPanel(view);
+        } catch (error) {
+            if (error.code === 'ROOM_CLOSED') {
+                toast('После жеребьёвки бюджет менять нельзя', 'warning');
+                await renderPanel(view);
+            } else if (error.fields && Object.keys(error.fields).length > 0) {
+                for (const [name, message] of Object.entries(error.fields)) {
+                    if (inputs[name]) {
+                        setFieldError(inputs[name], message);
+                    }
+                }
+            } else {
+                showFormError(errorNode, error.message);
+            }
+        } finally {
+            setBusy(save, false);
+        }
+    });
+
+    return el('div', { class: 'card' }, [form]);
+}
+
 async function renderPanel(view) {
     view.replaceChildren(loadingBlock());
     let data;
@@ -213,27 +309,33 @@ async function renderPanel(view) {
     actions.append(refresh, el('button', { class: 'btn btn-ghost', type: 'button', text: 'Выйти', onClick: logout }));
 
     view.replaceChildren();
-    view.append(
-        pageHeader('Панель организатора', 'Комната ' + room.code),
-        el('div', { class: 'card stack' }, [
-            el('div', { class: 'row-between' }, [
-                statusBadge(room.status),
-                el('span', { class: 'code-pill', text: room.code }),
-            ]),
-            el('p', {
-                class: 'stat-line',
-                text: String(room.participants_count) + ' участников (минимум ' + String(room.min_participants) + ')',
-            }),
-            el('p', {
-                class: 'hint',
-                text: 'Участники сами восстанавливают пароль по своему кодовому слову — организатор паролей не видит и не сбрасывает.',
-            }),
-            drawButton,
-            drawHint,
+    const roomCard = el('div', { class: 'card stack' }, [
+        el('div', { class: 'row-between' }, [
+            statusBadge(room.status),
+            el('span', { class: 'code-pill', text: room.code }),
         ]),
-        userList(view, room, users),
-        actions,
-    );
+        el('p', {
+            class: 'stat-line',
+            text: String(room.participants_count) + ' участников (минимум ' + String(room.min_participants) + ')',
+        }),
+        budgetLine(room.budget),
+        el('p', {
+            class: 'hint',
+            text: 'Участники сами восстанавливают пароль по своему кодовому слову — организатор паролей не видит и не сбрасывает.',
+        }),
+        drawButton,
+        drawHint,
+    ]);
+
+    const parts = [
+        pageHeader('Панель организатора', 'Комната ' + room.code),
+        roomCard,
+    ];
+    if (room.status === 'open') {
+        parts.push(budgetEditor(view, room));
+    }
+    parts.push(userList(view, room, users), actions);
+    view.append(...parts);
 }
 
 export default async function adminView(view) {
