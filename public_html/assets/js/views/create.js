@@ -129,7 +129,7 @@ export default function createView(view) {
     };
 
     const SUBTITLES = [
-        role === 'student' ? 'Комната для студентов' : 'Комната для преподавателей',
+        'Придумайте код комнаты и пароль организатора.',
         'Заполните анкету — эти данные увидит только ваш получатель.',
         'Опишите желания и подтвердите создание комнаты.',
     ];
@@ -235,13 +235,6 @@ export default function createView(view) {
         const submit = el('button', { class: 'btn btn-primary', type: 'submit', text: 'Продолжить' });
 
         const form = el('form', { class: 'form', novalidate: true }, [
-            el('div', { class: 'room-summary' }, [
-                el('span', { class: 'muted', text: 'Тип комнаты' }),
-                el('span', {
-                    class: 'badge badge-info',
-                    text: role === 'student' ? 'Для студентов' : 'Для преподавателей',
-                }),
-            ]),
             field('Код комнаты', codeInput, {
                 hint: '6–40 символов: буквы, цифры, _ и -. Не используйте очевидные коды.',
             }),

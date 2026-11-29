@@ -15,11 +15,11 @@ Vanilla JS на ES-модулях. Без фреймворков, Composer, npm-
 ## Быстрый старт
 
 ```bash
-cp public_html/config.example.php public_html/config.php
+cp public_html/.env.example public_html/.env
 php -S 127.0.0.1:8080 -t public_html
 ```
 
 Затем откройте `http://127.0.0.1:8080/#/home`.
 
-Требования, настройка `config.php`, деплой на Reg.ru и API описаны в
+Требования, настройка `.env`, деплой на Reg.ru и API описаны в
 [`public_html/README.md`](public_html/README.md).
