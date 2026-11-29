@@ -6,7 +6,7 @@ STYLE.md
 /DESIGN.md
 /PRODUCT.md
 # secrets
-/public_html/config.php
+/public_html/.env
 /public_html/data/santa.sqlite
 /public_html/data/santa.sqlite-wal
 /public_html/data/santa.sqlite-shm

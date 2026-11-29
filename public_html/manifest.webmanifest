@@ -8,6 +8,7 @@
     "start_url": "/#/home",
     "scope": "/",
     "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
     "orientation": "portrait",
     "background_color": "#0e1a2b",
     "theme_color": "#0e1a2b",
@@ -30,6 +31,22 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "/assets/img/screenshot-wide.png",
+            "sizes": "1280x720",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "Главный экран с выбором роли"
+        },
+        {
+            "src": "/assets/img/screenshot-narrow.png",
+            "sizes": "390x844",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Главный экран на телефоне"
         }
     ]
 }

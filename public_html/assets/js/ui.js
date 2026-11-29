@@ -87,19 +87,25 @@ export function passwordField(labelText, options = {}) {
         autocomplete: options.autocomplete || 'current-password',
     });
     const toggle = el('button', {
-        class: 'link-btn',
+        class: 'input-toggle',
         type: 'button',
-        text: 'Показать пароль',
+        'aria-label': 'Показать пароль',
         'aria-pressed': 'false',
-    });
+        title: 'Показать пароль',
+    }, [icon('eye')]);
     toggle.addEventListener('click', () => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        toggle.textContent = show ? 'Скрыть пароль' : 'Показать пароль';
+        const label = show ? 'Скрыть пароль' : 'Показать пароль';
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
         toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+        toggle.replaceChildren(icon(show ? 'eyeOff' : 'eye'));
     });
     const wrap = field(labelText, input, options);
-    wrap.append(toggle);
+    const row = el('div', { class: 'input-row' });
+    wrap.replaceChild(row, input);
+    row.append(input, toggle);
     return { field: wrap, input, toggle };
 }
 

@@ -170,6 +170,38 @@ select {
     left: 0;
 }
 
+/* PWA: Window Controls Overlay. В этом режиме заголовок окна рисуется поверх
+ * веб-контента: полоса .titlebar занимает ровно область системных кнопок,
+ * служит зоной перетаскивания окна, а контейнер сдвигается вниз на высоту
+ * строки заголовка. В обычной вкладке .titlebar скрыт. */
+.titlebar {
+    display: none;
+}
+
+@media (display-mode: window-controls-overlay) {
+    .titlebar {
+        position: fixed;
+        top: 0;
+        left: env(titlebar-area-x, 0px);
+        width: env(titlebar-area-width, 100%);
+        height: env(titlebar-area-height, 0px);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        color: var(--ink-faint);
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        -webkit-app-region: drag;
+        app-region: drag;
+        user-select: none;
+        z-index: 50;
+    }
+
+    .container {
+        padding-top: calc(22px + env(titlebar-area-height, 0px));
+    }
+}
+
 #app {
     display: flex;
     flex-direction: column;
@@ -626,6 +658,13 @@ select {
     color: var(--ink-dim);
 }
 
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1rem 1.25rem;
+}
+
 .site-footer-link {
     display: inline-flex;
     align-items: center;
@@ -761,6 +800,42 @@ select {
 .input[aria-invalid="true"] {
     border-bottom-color: var(--wax);
     box-shadow: 0 1px 0 0 var(--wax);
+}
+
+/* Поле с кнопкой-глазом: иконка ложится на правый край строки. */
+.input-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-row .input {
+    padding-right: 2.6rem;
+}
+
+.input-toggle {
+    position: absolute;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--ink-faint);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.input-toggle:hover {
+    color: var(--ink);
+}
+
+.input-toggle .ic {
+    width: 1.15em;
+    height: 1.15em;
 }
 
 /* Многострочная заметка — это рамка, а не линейка. */
